@@ -1,0 +1,192 @@
+use is_executable::IsExecutable;
+use std::env;
+#[allow(unused_imports)]
+// use std::io::{self, Write};
+use std::io;
+use std::io::Write;
+use std::path::Path;
+use std::process::Command;
+
+fn main() {
+    let builtin_commands: Vec<&str> = vec!["echo", "exit", "pwd", "cd"];
+
+    loop {
+        let mut user_input = String::new();
+        print!("$ ");
+        io::stdout().flush().unwrap();
+        io::stdin().read_line(&mut user_input).unwrap();
+
+        let input = user_input.trim();
+        let mut parts = input.split_whitespace();
+        let command = parts.next().unwrap_or("");
+        let args: Vec<&str> = parts.collect();
+
+        match command {
+            "hello" => {
+                println!("hello back!");
+            }
+
+            "echo" => {
+                println!("{}", args.join(" "));
+            }
+
+            "cd" => {
+                let first_arg = args.first().unwrap();
+                let first_arg_path = Path::new(first_arg);
+                fn change_to_aboslute_path(target_dir: &Path) -> std::io::Result<()> {
+                    env::set_current_dir(target_dir)?;
+
+                    println!("Current directory: {:?}", env::current_dir()?);
+                    Ok(())
+                }
+                if first_arg.starts_with("/") {
+                    if first_arg_path.is_dir() {
+                        let _ = change_to_aboslute_path(first_arg_path);
+                    } else {
+                        println!(
+                            "cd: {}: No such file or directory",
+                            first_arg_path.display()
+                        );
+                    }
+                } else if first_arg.starts_with("../") || first_arg.starts_with("..") {
+                    if let Some(parent) = first_arg_path.parent() {
+                        // println!("{:?}: changed to", parent);
+                        let _ = env::set_current_dir("../");
+                    }
+                } else if first_arg.starts_with("./") {
+                    let current_dir = env::current_dir();
+                    let current_dir2 = &current_dir.unwrap();
+                    let sub_dir: Vec<&str> = first_arg.split("./").collect();
+                    let sub_dir2 = &sub_dir[1];
+                    let current_dir_format = format!("{}/{sub_dir2}", current_dir2.display());
+                    let sub_dir_path = Path::new(&current_dir_format);
+                    if sub_dir_path.is_dir() {
+                        println!("changed to: {}", &sub_dir_path.display());
+                        let _ = change_to_aboslute_path(&sub_dir_path);
+                    } else {
+                        println!("{}: No such directory", &sub_dir2);
+                    }
+                }
+            }
+
+            "pwd" => {
+                // only the dyn box is not my logic aka ai :<
+
+                fn return_pwd() -> Result<(), Box<dyn std::error::Error>> {
+                    let path = env::current_dir()?;
+                    println!("{}", path.display());
+                    Ok(())
+                }
+
+                let _ = return_pwd();
+            }
+
+            "type" => {
+                let first_arg = args.first();
+                if let Some(args) = first_arg {
+                    if builtin_commands.contains(args) {
+                        println!("{} is a shell command", args);
+                    } else {
+                        let env_path = env::var("PATH").expect("path is not initialized");
+                        let sep_env_path: Vec<&str> = env_path.split(":").collect();
+                        let mut i = 0;
+
+                        if let Some(name) = first_arg {
+                            loop {
+                                if i < sep_env_path.len() {
+                                    let dir = &sep_env_path[i];
+                                    let whole_path = format!("{}/{}", dir, name);
+                                    let path = Path::new(&whole_path);
+                                    if path.is_executable() {
+                                        println!("{whole_path}");
+                                        let run_program_from_path =
+                                            Command::new(whole_path).output().unwrap();
+                                        let formatted_output =
+                                            String::from_utf8_lossy(&run_program_from_path.stdout);
+                                        for line in formatted_output.lines() {
+                                            println!("{}", line);
+                                        }
+                                        break;
+                                    } else {
+                                        i += 1;
+                                    }
+                                } else {
+                                    println!("{}: command not recogised", first_arg.unwrap());
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    println!("missing arguments!")
+                }
+            }
+
+            "test" => {
+                let env_path = env::var("PATH").expect("path is not initialized");
+                let sep_env_path: Vec<&str> = env_path.split(":").collect();
+                let first_arg = args.first();
+                if let Some(name) = first_arg {
+                    let mut i = 0;
+                    loop {
+                        let dir = sep_env_path[i];
+                        let whole_path = format!("{}/{}", dir, name);
+                        let path = Path::new(&whole_path);
+                        // println!("{dir}");
+                        if path.is_executable() {
+                            println!("{whole_path}");
+                            break;
+                        } else {
+                            i = i + 1;
+                        }
+                    }
+                } else {
+                    println!("missing args")
+                }
+            }
+
+            "exit" => {
+                break;
+            }
+
+            _ => {
+                // println!("{}: command not found", user_input.trim());
+                // let first_arg = args.first();
+                let env_path = env::var("PATH").expect("path is not initialized");
+                let sep_env_path: Vec<&str> = env_path.split(":").collect();
+                let mut i = 0;
+                loop {
+                    if i < sep_env_path.len() {
+                        let dir = &sep_env_path[i];
+                        let whole_path = format!("{}/{}", dir, command);
+                        let path = Path::new(&whole_path);
+                        if path.is_executable() {
+                            // println!("{whole_path}");
+                            let run_program_from_path =
+                                Command::new(whole_path).args(&args).output().unwrap();
+                            let formatted_output =
+                                String::from_utf8_lossy(&run_program_from_path.stdout);
+                            for line in formatted_output.lines() {
+                                println!("{}", line);
+                            }
+                            break;
+                        } else {
+                            i += 1;
+                        }
+                    } else {
+                        println!("{}: command not recogised", input);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// fn check_exe_file(path: &Path, name: &str) -> bool {
+//     if path.is_executable() {
+//         return true;
+//     } else {
+//         return false;
+//     }
+// }
