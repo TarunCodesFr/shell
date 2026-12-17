@@ -1,6 +1,7 @@
 use is_executable::IsExecutable;
 use std::env;
 #[allow(unused_imports)]
+#[warn(unused_variables)]
 // use std::io::{self, Write};
 use std::io;
 use std::io::Write;
@@ -8,6 +9,36 @@ use std::path::Path;
 use std::process::Command;
 
 fn main() {
+    fn parse_line(input: &str) {
+        let mut in_quote: bool = false;
+        let mut current = String::new();
+        let mut token: Vec<String> = Vec::new();
+        // if input.starts_with('\'') && input.ends_with('\'') {
+        //     // println!("true");
+        //     is_quote = true;
+        //     println!("{is_quote}");
+        // } else {
+        //     is_quote = false;
+        //     println!("{is_quote}");
+        // }
+
+        // if is_quote == true {
+        //     let single_quote_word = input.split('\'');
+        //     // current = &single_quote_word;
+        // } else {
+        //     // current.push
+        // }
+
+        for c in input.chars() {
+            if c == '\'' {
+                in_quote = !in_quote;
+            } else if c.is_whitespace() && !in_quote {
+                // current.push_str(input);
+                // token.push(current);
+            }
+        }
+    }
+
     let builtin_commands: Vec<&str> = vec!["echo", "exit", "pwd", "cd"];
 
     loop {
@@ -66,6 +97,15 @@ fn main() {
                     } else {
                         println!("{}: No such directory", &sub_dir2);
                     }
+                } else if *first_arg == "~" {
+                    fn go_home() -> io::Result<()> {
+                        let home = env::home_dir().ok_or_else(|| {
+                            io::Error::new(io::ErrorKind::NotFound, "Home directory not found")
+                        })?;
+
+                        env::set_current_dir(home)
+                    }
+                    let _ = go_home();
                 }
             }
 
@@ -137,7 +177,7 @@ fn main() {
                             println!("{whole_path}");
                             break;
                         } else {
-                            i = i + 1;
+                            i += 1;
                         }
                     }
                 } else {
@@ -152,6 +192,8 @@ fn main() {
             _ => {
                 // println!("{}: command not found", user_input.trim());
                 // let first_arg = args.first();
+                parse_line(input);
+
                 let env_path = env::var("PATH").expect("path is not initialized");
                 let sep_env_path: Vec<&str> = env_path.split(":").collect();
                 let mut i = 0;
