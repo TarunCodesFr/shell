@@ -8,39 +8,34 @@ use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 
-fn main() {
-    fn parse_line(input: &str) {
-        let mut in_quote: bool = false;
-        let mut current = String::new();
-        let mut token: Vec<String> = Vec::new();
-        // if input.starts_with('\'') && input.ends_with('\'') {
-        //     // println!("true");
-        //     is_quote = true;
-        //     println!("{is_quote}");
-        // } else {
-        //     is_quote = false;
-        //     println!("{is_quote}");
-        // }
+// this function's logic isn't enterily mine so i took some help writing this
+fn parse_line(input: &str) -> Vec<String> {
+    let mut in_quote: bool = false;
+    let mut current = String::new();
+    let mut tokens: Vec<String> = Vec::new();
 
-        // if is_quote == true {
-        //     let single_quote_word = input.split('\'');
-        //     // current = &single_quote_word;
-        // } else {
-        //     // current.push
-        // }
-
-        for c in input.chars() {
-            if c == '\'' {
-                in_quote = !in_quote;
-            } else if c.is_whitespace() && !in_quote {
+    for c in input.chars() {
+        if c == '\'' || c == '"' {
+            in_quote = !in_quote;
+        } else if c.is_whitespace() && !in_quote {
+            if !current.is_empty() {
                 // current.push_str(input);
-                // token.push(current);
+                tokens.push(current.clone());
+                current.clear();
             }
+        } else {
+            current.push(c);
         }
     }
 
-    let builtin_commands: Vec<&str> = vec!["echo", "exit", "pwd", "cd"];
+    if !current.is_empty() {
+        tokens.push(current);
+    }
+    return tokens;
+}
 
+fn main() {
+    let builtin_commands: Vec<&str> = vec!["echo", "exit", "pwd", "cd"];
     loop {
         let mut user_input = String::new();
         print!("$ ");
@@ -49,9 +44,12 @@ fn main() {
 
         let input = user_input.trim();
         let mut parts = input.split_whitespace();
-        let command = parts.next().unwrap_or("");
-        let args: Vec<&str> = parts.collect();
+        // let command = parts.next().unwrap_or("");
+        // let args: Vec<&str> = parts.collect();
 
+        let tokens = parse_line(input);
+        let command = tokens.first().map(String::as_str).unwrap_or("");
+        let args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
         match command {
             "hello" => {
                 println!("hello back!");
@@ -139,13 +137,13 @@ fn main() {
                                     let path = Path::new(&whole_path);
                                     if path.is_executable() {
                                         println!("{whole_path}");
-                                        let run_program_from_path =
-                                            Command::new(whole_path).output().unwrap();
-                                        let formatted_output =
-                                            String::from_utf8_lossy(&run_program_from_path.stdout);
-                                        for line in formatted_output.lines() {
-                                            println!("{}", line);
-                                        }
+                                        // let run_program_from_path =
+                                        //     Command::new(whole_path).output().unwrap();
+                                        // let formatted_output =
+                                        //     String::from_utf8_lossy(&run_program_from_path.stdout);
+                                        // for line in formatted_output.lines() {
+                                        //     println!("{}", line);
+                                        // }
                                         break;
                                     } else {
                                         i += 1;
@@ -192,7 +190,8 @@ fn main() {
             _ => {
                 // println!("{}: command not found", user_input.trim());
                 // let first_arg = args.first();
-                parse_line(input);
+
+                // parse_line(input);
 
                 let env_path = env::var("PATH").expect("path is not initialized");
                 let sep_env_path: Vec<&str> = env_path.split(":").collect();
@@ -216,7 +215,7 @@ fn main() {
                             i += 1;
                         }
                     } else {
-                        println!("{}: command not recogised", input);
+                        println!("{}: command not recogised", command);
                         break;
                     }
                 }
