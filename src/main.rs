@@ -13,9 +13,17 @@ fn parse_line(input: &str) -> Vec<String> {
     let mut in_quote: bool = false;
     let mut current = String::new();
     let mut tokens: Vec<String> = Vec::new();
+    let mut escaped: bool = false;
 
     for c in input.chars() {
-        if c == '\'' || c == '"' {
+        if escaped {
+            current.push(c);
+            escaped = false;
+            continue;
+        } else if c == '\\' {
+            escaped = true;
+            continue;
+        } else if c == '\'' || c == '"' {
             in_quote = !in_quote;
         } else if c.is_whitespace() && !in_quote {
             if !current.is_empty() {
