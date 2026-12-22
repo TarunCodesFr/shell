@@ -23,7 +23,7 @@ fn parse_line(input: &str) -> Vec<String> {
         } else if c == '\\' {
             escaped = true;
             continue;
-        } else if c == '\'' || c == '"' {
+        } else if c == '\'' {
             in_quote = !in_quote;
         } else if c.is_whitespace() && !in_quote {
             if !current.is_empty() {
@@ -210,7 +210,7 @@ fn main() {
                         let whole_path = format!("{}/{}", dir, command);
                         let path = Path::new(&whole_path);
                         if path.is_executable() {
-                            // println!("{whole_path}");
+                            println!("{whole_path}");
                             let run_program_from_path =
                                 Command::new(whole_path).args(&args).output().unwrap();
                             let formatted_output =
@@ -223,7 +223,7 @@ fn main() {
                             i += 1;
                         }
                     } else {
-                        println!("{}: command not recogised", command);
+                        println!("{} command not recogised", command);
                         break;
                     }
                 }
