@@ -1,5 +1,6 @@
 use is_executable::IsExecutable;
 use std::env;
+use std::fs;
 #[allow(unused_imports)]
 #[warn(unused_variables)]
 // use std::io::{self, Write};
@@ -60,6 +61,10 @@ fn main() {
         let args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
         match command {
             "hello" => {
+                // TODO: finish this > operator to store stdout in a file
+                if args.first().unwrap() == &">" {
+                    let _ = fs::write("output.txt", "hello back!");
+                }
                 println!("hello back!");
             }
 
