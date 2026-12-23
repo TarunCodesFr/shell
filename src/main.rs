@@ -1,6 +1,8 @@
 use is_executable::IsExecutable;
 use std::env;
 use std::fs;
+#[path = "core/builtin/echo.rs"]
+mod echo;
 #[allow(unused_imports)]
 #[warn(unused_variables)]
 // use std::io::{self, Write};
@@ -69,7 +71,8 @@ fn main() {
             }
 
             "echo" => {
-                println!("{}", args.join(" "));
+                echo::echo(args.join(" "));
+                // println!("{}", args.join(" "));
             }
 
             "cd" => {
