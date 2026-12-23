@@ -61,9 +61,9 @@ fn main() {
         let args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
         match command {
             "hello" => {
-                // TODO: finish this > operator to store stdout in a file
+                let file_name = args[1];
                 if args.first().unwrap() == &">" {
-                    let _ = fs::write("output.txt", "hello back!");
+                    let _ = fs::write(format!("{file_name}"), "hello back!");
                 }
                 println!("hello back!");
             }
