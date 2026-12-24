@@ -11,6 +11,16 @@ use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 
+fn operator_thing(tokens: &[String], output: &str) -> bool {
+    let Some(pos) = tokens.iter().position(|s| s == ">") else {
+        return false;
+    };
+    let Some(value) = tokens.get(pos + 1) else {
+        return false;
+    };
+    fs::write(value, output).is_ok()
+}
+
 // this function's logic isn't enterily mine so i took some help writing this
 fn parse_line(input: &str) -> Vec<String> {
     let mut in_quote: bool = false;
@@ -42,6 +52,8 @@ fn parse_line(input: &str) -> Vec<String> {
     if !current.is_empty() {
         tokens.push(current);
     }
+
+    // operator_thing(&tokens);
     return tokens;
 }
 
@@ -62,14 +74,13 @@ fn main() {
         let command = tokens.first().map(String::as_str).unwrap_or("");
         let args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
         match command {
-            "hello" => {
-                let file_name = args[1];
-                if args.first().unwrap() == &">" {
-                    let _ = fs::write(format!("{file_name}"), "hello back!");
-                }
-                println!("hello back!");
-            }
-
+            // "hello" => {
+            //     let file_name = args[1];
+            //     if args.first().unwrap() == &">" {
+            //         let _ = fs::write(format!("{file_name}"), "hello back!");
+            //     }
+            //     println!("hello back!");
+            // }
             "echo" => {
                 echo::echo(args.join(" "));
                 // println!("{}", args.join(" "));
@@ -152,14 +163,17 @@ fn main() {
                                     let whole_path = format!("{}/{}", dir, name);
                                     let path = Path::new(&whole_path);
                                     if path.is_executable() {
-                                        println!("{whole_path}");
-                                        // let run_program_from_path =
-                                        //     Command::new(whole_path).output().unwrap();
-                                        // let formatted_output =
-                                        //     String::from_utf8_lossy(&run_program_from_path.stdout);
-                                        // for line in formatted_output.lines() {
-                                        //     println!("{}", line);
-                                        // }
+                                        // println!("{whole_path}");
+                                        let run_program_from_path =
+                                            Command::new(whole_path).output().unwrap();
+                                        let formatted_output =
+                                            String::from_utf8_lossy(&run_program_from_path.stdout);
+                                        for line in formatted_output.lines() {
+                                            println!("{}", line);
+
+                                            operator_thing(&tokens, line);
+                                        }
+
                                         break;
                                     } else {
                                         i += 1;
@@ -218,13 +232,17 @@ fn main() {
                         let whole_path = format!("{}/{}", dir, command);
                         let path = Path::new(&whole_path);
                         if path.is_executable() {
-                            println!("{whole_path}");
+                            // println!("{whole_path}");
                             let run_program_from_path =
                                 Command::new(whole_path).args(&args).output().unwrap();
                             let formatted_output =
                                 String::from_utf8_lossy(&run_program_from_path.stdout);
-                            for line in formatted_output.lines() {
-                                println!("{}", line);
+
+                            if operator_thing(&tokens, &formatted_output) {
+                            } else {
+                                for line in formatted_output.lines() {
+                                    println!("{}", line);
+                                }
                             }
                             break;
                         } else {
