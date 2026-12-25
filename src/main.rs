@@ -231,7 +231,7 @@ fn main() {
                             let formatted_output =
                                 String::from_utf8_lossy(&run_program_from_path.stdout);
 
-                            if utils::operator_thing(&tokens, &formatted_output) {
+                            if utils::stdout_operator(&tokens, &formatted_output) {
                             } else {
                                 for line in formatted_output.lines() {
                                     println!("{}", line);

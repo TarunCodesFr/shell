@@ -1,6 +1,6 @@
 use std::fs;
 
-pub fn operator_thing(tokens: &[String], output: &str) -> bool {
+pub fn stdout_operator(tokens: &[String], output: &str) -> bool {
     let Some(pos) = tokens.iter().position(|s| s == ">") else {
         return false;
     };
