@@ -3,23 +3,16 @@ use std::env;
 use std::fs;
 #[path = "core/builtin/echo.rs"]
 mod echo;
+#[path = "core/utils.rs"]
+mod utils;
 #[allow(unused_imports)]
 #[warn(unused_variables)]
 // use std::io::{self, Write};
 use std::io;
 use std::io::Write;
+use std::path;
 use std::path::Path;
 use std::process::Command;
-
-fn operator_thing(tokens: &[String], output: &str) -> bool {
-    let Some(pos) = tokens.iter().position(|s| s == ">") else {
-        return false;
-    };
-    let Some(value) = tokens.get(pos + 1) else {
-        return false;
-    };
-    fs::write(value, output).is_ok()
-}
 
 // this function's logic isn't enterily mine so i took some help writing this
 fn parse_line(input: &str) -> Vec<String> {
@@ -171,7 +164,7 @@ fn main() {
                                         for line in formatted_output.lines() {
                                             println!("{}", line);
 
-                                            operator_thing(&tokens, line);
+                                            // operator_thing(&tokens, line);
                                         }
 
                                         break;
@@ -238,7 +231,7 @@ fn main() {
                             let formatted_output =
                                 String::from_utf8_lossy(&run_program_from_path.stdout);
 
-                            if operator_thing(&tokens, &formatted_output) {
+                            if utils::operator_thing(&tokens, &formatted_output) {
                             } else {
                                 for line in formatted_output.lines() {
                                     println!("{}", line);
