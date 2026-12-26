@@ -230,6 +230,16 @@ fn main() {
                                 Command::new(whole_path).args(&args).output().unwrap();
                             let formatted_output =
                                 String::from_utf8_lossy(&run_program_from_path.stdout);
+                            let formatted_error =
+                                String::from_utf8_lossy(&run_program_from_path.stderr);
+                            let has_stderr_redirect = tokens.iter().any(|t| t == "2>");
+                            if has_stderr_redirect {
+                                utils::stderr_operator(&tokens, &formatted_error);
+                            } else {
+                                for line in formatted_error.lines() {
+                                    println!("{}", line);
+                                }
+                            }
 
                             if utils::stdout_operator(&tokens, &formatted_output) {
                             } else {
