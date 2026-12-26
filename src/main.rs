@@ -65,7 +65,18 @@ fn main() {
 
         let tokens = parse_line(input);
         let command = tokens.first().map(String::as_str).unwrap_or("");
-        let args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
+        let mut args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
+        let mut i = 0;
+        while i < args.len() {
+            if args[i] == ">" || args[i] == "2>" {
+                args.remove(i); // operator hatao
+                if i < args.len() {
+                    args.remove(i); // filename bhi hatao (ab wahi index par hai)
+                }
+            } else {
+                i += 1;
+            }
+        }
         match command {
             // "hello" => {
             //     let file_name = args[1];
