@@ -244,6 +244,13 @@ fn main() {
                             let formatted_error =
                                 String::from_utf8_lossy(&run_program_from_path.stderr);
                             let has_stderr_redirect = tokens.iter().any(|t| t == "2>");
+                            let has_stdout_append = tokens.iter().any(|t| t == ">>");
+                            if has_stdout_append {
+                                utils::append_stdout_operator(&tokens, &formatted_output);
+                            } else {
+                                continue;
+                            }
+
                             if has_stderr_redirect {
                                 utils::stderr_operator(&tokens, &formatted_error);
                             } else {
