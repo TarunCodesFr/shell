@@ -248,21 +248,19 @@ fn main() {
                             if has_stdout_append {
                                 utils::append_stdout_operator(&tokens, &formatted_output);
                             } else {
-                                continue;
-                            }
-
-                            if has_stderr_redirect {
-                                utils::stderr_operator(&tokens, &formatted_error);
-                            } else {
-                                for line in formatted_error.lines() {
-                                    println!("{}", line);
+                                if has_stderr_redirect {
+                                    utils::stderr_operator(&tokens, &formatted_error);
+                                } else {
+                                    for line in formatted_error.lines() {
+                                        println!("{}", line);
+                                    }
                                 }
-                            }
 
-                            if utils::stdout_operator(&tokens, &formatted_output) {
-                            } else {
-                                for line in formatted_output.lines() {
-                                    println!("{}", line);
+                                if utils::stdout_operator(&tokens, &formatted_output) {
+                                } else {
+                                    for line in formatted_output.lines() {
+                                        println!("{}", line);
+                                    }
                                 }
                             }
                             break;
