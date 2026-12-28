@@ -22,14 +22,28 @@ pub fn stdout_operator(tokens: &[String], output: &str) -> bool {
     // writeln!(file, value);
 }
 
+// TODO: fix file appending from start of the file instead of the end of the file
 pub fn append_stdout_operator(tokens: &[String], output: &str) -> bool {
-    let Some(pos) = tokens.iter().position(|s| s == ">>") else {
+    let Some(pos) = tokens.iter().position(|s| s == ">>" || s == "1>>") else {
         return false;
     };
     let Some(value) = tokens.get(pos + 1) else {
         return false;
     };
-    let mut file = OpenOptions::new().create(true).append(true).open(output);
+    let file = OpenOptions::new().create(true).append(true).open(value);
     // writeln!(file, value)
+    fs::write(value, output).is_ok()
+}
+
+pub fn append_stderr_operator(tokens: &[String], output: &str) -> bool {
+    let Some(pos) = tokens.iter().position(|s| s == "2>>") else {
+        return false;
+    };
+    let Some(value) = tokens.get(pos + 1) else {
+        return false;
+    };
+    let file = OpenOptions::new().create(true).append(true).open(value);
+    // writeln!(file, value)
+    println!("inside !!{value}{output}");
     fs::write(value, output).is_ok()
 }

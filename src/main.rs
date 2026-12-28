@@ -68,26 +68,21 @@ fn main() {
         let mut args: Vec<&str> = tokens.iter().skip(1).map(String::as_str).collect();
         let mut i = 0;
         while i < args.len() {
-            if args[i] == ">" || args[i] == "2>" {
-                args.remove(i); // operator hatao
+            if args[i] == ">" || args[i] == "2>" || args[i] == ">>" || args[i] == "2>>" {
+                args.remove(i);
                 if i < args.len() {
-                    args.remove(i); // filename bhi hatao (ab wahi index par hai)
+                    args.remove(i);
                 }
             } else {
                 i += 1;
             }
         }
         match command {
-            // "hello" => {
-            //     let file_name = args[1];
-            //     if args.first().unwrap() == &">" {
-            //         let _ = fs::write(format!("{file_name}"), "hello back!");
-            //     }
-            //     println!("hello back!");
-            // }
+            "hello" => {
+                println!("hello back!");
+            }
             "echo" => {
                 echo::echo(args.join(" "));
-                // println!("{}", args.join(" "));
             }
 
             "cd" => {
@@ -167,16 +162,16 @@ fn main() {
                                     let whole_path = format!("{}/{}", dir, name);
                                     let path = Path::new(&whole_path);
                                     if path.is_executable() {
-                                        // println!("{whole_path}");
-                                        let run_program_from_path =
-                                            Command::new(whole_path).output().unwrap();
-                                        let formatted_output =
-                                            String::from_utf8_lossy(&run_program_from_path.stdout);
-                                        for line in formatted_output.lines() {
-                                            println!("{}", line);
-
-                                            // operator_thing(&tokens, line);
-                                        }
+                                        println!("{whole_path}");
+                                        // let run_program_from_path =
+                                        //     Command::new(whole_path).output().unwrap();
+                                        // let formatted_output =
+                                        //     String::from_utf8_lossy(&run_program_from_path.stdout);
+                                        // for line in formatted_output.lines() {
+                                        //     println!("{}", line);
+                                        //
+                                        //     // operator_thing(&tokens, line);
+                                        // }
 
                                         break;
                                     } else {
@@ -245,9 +240,15 @@ fn main() {
                                 String::from_utf8_lossy(&run_program_from_path.stderr);
                             let has_stderr_redirect = tokens.iter().any(|t| t == "2>");
                             let has_stdout_append = tokens.iter().any(|t| t == ">>");
+
+                            let has_stderr_append = tokens.iter().any(|t| t == "2>>");
+
                             if has_stdout_append {
                                 utils::append_stdout_operator(&tokens, &formatted_output);
                             } else {
+                                if has_stderr_append {
+                                    utils::append_stderr_operator(&tokens, &formatted_error);
+                                }
                                 if has_stderr_redirect {
                                     utils::stderr_operator(&tokens, &formatted_error);
                                 } else {
