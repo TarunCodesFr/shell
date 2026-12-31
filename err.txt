@@ -1,2 +1,0 @@
-- the shell needs a code refactor/cleanup
-- navigation builtin are done

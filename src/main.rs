@@ -1,6 +1,8 @@
 use is_executable::IsExecutable;
 use std::env;
 use std::fs;
+#[path = "core/autocompletion.rs"]
+mod autocompletion;
 #[path = "core/builtin/echo.rs"]
 mod echo;
 #[path = "core/utils.rs"]
